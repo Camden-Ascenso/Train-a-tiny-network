@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+
+{% block name %}
+Flashcards - Study All
+{% endblock %}
+
+{% block title %}
+Flashcards
+{% endblock %}
+
+{% block body %}
+<h2>{{ set[2] }}</h2>
+
+{% if error %}
+<div class="alert alert-danger">
+{{ error }}
+</div>
+
+{% endif %}
+<div class="container">
+{% if questions %}
+    <div class="centered">
+        {% for question in questions %}
+        <div class="flashcard">
+            <button class="accordion">{{ question["question"] }}</button>
+            <div class="panel" style="display:none;">
+                <p>{{ question["answer"] }}</p>
+                <button class="btn btn-success" onclick="this.parentElement.style.display='none';">Know Answer</button>
+                <button class="btn btn-danger" onclick="this.parentElement.style.display='none';">Don't Know Answer</button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+{% endif %}
+</div>
+
+<div class="container">
+    <a href="/" class="btn btn-primary mb-3">Back to Homepage</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add any JavaScript needed for flashcards functionality here
+document.addEventListener("DOMContentLoaded", function() {
+    var acc = document.getElementsByClassName("accordion");
+    for (var i = 0; i < acc.length; i++) {
+        acc[i].addEventListener("click", function() {
+            this.classList.toggle("active");
+            var panel = this.nextElementSibling;
+            if (panel.style.display === "block") {
+                panel.style.display = "none";
+            } else {
+                panel.style.display = "block";
+            }
+        });
+    }
+});
+acc[i].addEventListener("click", function() {
+    this.classList.toggle("active");
+    var panel = this.nextElementSibling;
+    var card = this.parentElement;
+    if (panel.style.display === "block") {
+        panel.style.display = "none";
+        card.classList.remove("open");
+    } else {
+        panel.style.display = "block";
+        card.classList.add("open");
+    }
+});
+</script>
+{% endblock %}

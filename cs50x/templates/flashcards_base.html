@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+
+{% block name %}
+Flashcards - Study All
+{% endblock %}
+
+{% block title %}
+Flashcards
+{% endblock %}
+
+{% block body %}
+{% if error %}
+<div class="alert alert-danger">
+    {{ error }}
+</div>
+{% endif %}
+<a href="/" class="btn btn-primary mb-3">Back to Homepage</a>
+
+{% if topics %}
+<form method="post" class="mb-3">
+    <select name="topics" class="form-control mb-3">
+        <option value="">Select a flashcards topic</option>
+        {% for topic in topics %}
+        <option value="{{ topic }}">{{ topic }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Select Topic </button>
+</form>
+{% endif %}
+{% endblock %}

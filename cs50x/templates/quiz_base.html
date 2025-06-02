@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+
+{% block name %}
+Quizzes - Study All
+{% endblock %}
+
+{% block title %}
+Quizzes
+{% endblock %}
+
+{% block body %}
+{% if error %}
+<div class="alert alert-danger">
+    {{ error }}
+</div>
+{% endif %}
+<a href="/" class="btn btn-primary mb-3">Back to Homepage</a>
+
+
+<form method="post" class="mb-3">
+    <select name="topics" class="form-control mb-3">
+        <option disabled selected value="">Select a quiz topic</option>
+        {% for topic in topics %}
+        <option value="{{ topic }}">{{ topic }}</option>
+        {% endfor %}
+    </select>
+    <select name="type" class="form-control mb-3">
+        <option disabled selected value="">Select a quiz type</option>
+        <option value="multiple_choice">Multiple Choice</option>
+        <option value="true_false">True/False</option>
+        <option value="short_answer">Short Answer</option>
+    </select>
+    <div class="form-group">
+        <label for="num_questions">Number of Questions</label>
+        <input type="number" class="form-control" id="num_questions" name="num_questions" min="1" max="100" required placeholder="Enter number of questions">
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Take the Quiz</button>
+</form>
+{% endblock %}
