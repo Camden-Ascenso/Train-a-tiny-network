@@ -262,8 +262,14 @@ def quiz():
                 ).fetchall()
                 other_answers = [a["answer"] for a in other_answers]
                 random.shuffle(other_answers)
-                false = { 
+                if other_answers:
+                    false = { 
                         'answer': other_answers[0],
+                        'correct_a': False,
+                        }
+                else:
+                    false = { 
+                        'answer': "No other answers available",
                         'correct_a': False,
                         }
                 choices.append(false)
