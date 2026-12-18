@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Can two neurons learn a V?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#132d40;background:#f6f7f4;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:0 auto;padding:3vh 3.3vw 18px}
+header,.row,.tools,.actions,.stats,.mode,.foot,.legend,.slider{display:flex;align-items:center}
+header,.row,.tools,.foot{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font:normal 38px/1.17 Georgia,serif;letter-spacing:-1.1px}
+header p{font-size:16px;color:#42596a;margin-top:7px}
+h2{font-size:19px;font-weight:650;letter-spacing:-.25px}
+button,input{font:inherit;cursor:pointer}
+button{border-radius:7px;border:1px solid #b4c3c8;padding:10px 17px;background:white;color:#193449;font-weight:600;min-height:43px}
+button:hover{background:#edf2f4}
+button:focus,input:focus,summary:focus{outline:3px solid #437ed3;outline-offset:3px}
+button:disabled{cursor:default;opacity:.58}
+#train{background:#005f58;color:white;border-color:#005f58;min-width:114px}
+#train:hover{background:#004d46}
+#train:before{content:"▶";display:inline-block;font-size:13px;margin-right:9px}
+#train.busy:before{content:"Ⅱ"}
+.mode{background:#e7eceb;padding:4px;border-radius:9px;margin-left:16px;white-space:nowrap}
+.mode button{font-size:15px;min-height:36px;padding:8px 14px;border:0;background:transparent;border-radius:6px}
+.mode button[aria-pressed=true]{color:white;background:#18364b}
+.tools{border-bottom:1px solid #cbd6d7;border-top:1px solid #cbd6d7;margin:21px 0 19px;padding:13px 0}
+.actions button{margin-right:8px}
+.stats div{margin-left:33px}
+.stats span{display:inline-block;font-size:14px;color:#4b6170;margin-right:9px}
+.stats strong{vertical-align:middle;font-size:24px;font-weight:600}
+#loss{display:inline-block;min-width:88px;text-align:right}
+.panes{display:flex;align-items:stretch;border:1px solid #c9d5d7;border-radius:12px;background:white}
+section{min-width:0;padding:20px 22px 14px}
+.left{width:56%;border-right:1px solid #d6dfe0}
+.right{width:44%;display:flex;flex-direction:column}
+svg{width:100%;display:block;overflow:visible;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:#18364b}
+#plot{max-height:48vh;min-height:246px}
+.legend{font-size:14px;color:#344e61}
+.dot{width:11px;height:11px;border-radius:50%;background:#163548;margin-right:6px}
+.curve{width:23px;height:4px;background:linear-gradient(to right,#b1471e 50%,#007a71 50%);margin:0 6px 0 14px;border-radius:2px}
+.noRelu .curve{background:#5553a8}
+.hint,summary{font-size:14px;color:#455f70}
+#net{margin:auto;max-height:29vh;min-height:160px}
+.slider{padding:8px 0;border-top:1px solid #dfe6e6}
+.slider label{white-space:nowrap;font-size:16px;font-weight:600;min-width:117px}
+input[type=range]{min-width:60px;width:100%;flex:1;margin:5px 13px;accent-color:#153b57}
+#pred{font-size:18px;font-weight:650;color:#163449;text-align:right;min-width:91px}
+#explain{margin:4px 0 5px;padding:11px 8px;font-size:16px;color:#173746;border-radius:6px;background:#eff5f4;text-align:center}
+.foot{margin:14px 2px 0;font-size:15px;line-height:1.45}
+#note{padding-right:12px}
+details{margin:14px 2px 4px;line-height:1.52}
+summary{cursor:pointer;color:#1b5963;font-weight:600;width:max-content;max-width:100%}
+details p{max-width:870px;margin:8px 0;font-size:15px}
+@media(min-width:1300px){main{padding-top:5vh}}
+@media(max-width:1090px){section{padding:15px 13px 12px}h1{font-size:33px}h2{font-size:17px}.stats div{margin-left:15px}.legend,.hint{font-size:13px}.slider label{min-width:103px;font-size:15px}#pred{font-size:16px;min-width:78px}#explain{font-size:14px}}
+@media(max-height:730px) and (min-width:901px){main{padding-top:14px}h1{font-size:32px}.tools{margin:13px 0;padding:9px 0}#plot{max-height:46vh}#net{max-height:28vh}.foot,details{margin-top:9px}section{padding-top:13px;padding-bottom:9px}}
+@media(max-width:900px){.panes{display:block}.left,.right{width:100%}.left{border-right:none;border-bottom:1px solid #d6dfe0}main{max-width:675px}.tools,header{display:block}.mode{display:inline-flex;margin:13px 0 0}.stats{margin-top:14px;justify-content:space-between}.stats div{margin:0}.stats strong{font-size:20px}.stats span{font-size:13px;margin-right:4px}#loss{min-width:0}#net{max-height:270px}#plot{max-height:360px;min-height:0}.tools{margin:12px 0}}
+@media(max-width:530px){h1{font-size:29px}header p{font-size:15px;line-height:1.4}.row{display:block}.legend,.hint{margin-top:7px}.actions button{padding:8px 11px;font-size:14px}#train{min-width:86px}.slider label{min-width:90px;font-size:14px}#pred{min-width:73px;font-size:14px}#net{min-height:0}#explain{font-size:13px}section{padding:14px 9px 10px}#plot{margin:7px 0}.mode button{font-size:14px}.stats span{display:block;margin-bottom:3px}.stats div+div{text-align:right}}
+.board{margin-top:32px;border-top:1px solid #cbd6d7;padding-top:20px}.board h2{margin:12px 0}.board .viz-row{display:flex;justify-content:center}.board button{margin:6px}.board button[aria-pressed=true]{background:#18364b;color:white}.board #sum{margin:10px 0 24px;font-size:18px}.board #halves{margin:0 auto}.board{max-width:850px;margin-left:auto;margin-right:auto}#net,#plot{height:auto;max-height:none;min-height:0}#explain{overflow-wrap:break-word}#net{max-width:535px}.board p{margin:14px auto;line-height:1.5}@media print{.tools,.mode,details{display:none}.board{break-inside:avoid;page-break-inside:avoid}}
+</style></head>
+<body><main>
+<header>
+<div><h1>Can two neurons learn a V?</h1><p>Train four weights on three points. All biases stay at zero.</p></div>
+<div class="mode" role="group" aria-label="Activation function"><button id="on" type="button" aria-pressed="true">ReLU on</button><button id="off" type="button" aria-pressed="false">ReLU off</button></div>
+</header>
+<div class="tools">
+<div class="actions"><button id="train" type="button">Train</button><button id="step" type="button">One step</button><button id="reset" type="button">Reset</button></div>
+<div class="stats"><div><span>Steps</span><strong id="steps">0</strong></div><div><span>Mean squared error</span><strong id="loss">3.2109</strong></div></div>
+</div>
+<div class="panes">
+<section class="left">
+<div class="row"><h2>Learning from three points</h2><div class="legend"><i class="dot"></i>Examples <i class="curve"></i>Prediction</div></div>
+<svg id="plot" viewBox="0 0 560 336" aria-label="The network prediction and three training examples" role="img"></svg>
+</section>
+<section class="right">
+<div class="row"><h2>Inside the network</h2><span class="hint">Each arrow has a weight</span></div>
+<svg id="net" viewBox="0 0 448 222" role="img" aria-label="One input splits into two neurons. Their weighted outputs are added together."></svg>
+<div class="slider"><label for="probe">Test x = <span id="xval">1.5</span></label><input id="probe" type="range" min="-3" max="3" value="1.5" step="0.25"><output id="pred" for="probe"></output></div>
+<div id="explain"></div>
+</section></div>
+<div class="foot"><p id="note" role="status" aria-live="polite"></p></div>
+<details><summary>How the training works</summary>
+<p>The three examples are (−3, 3), (0, 0) and (3, 3). The slider tests a prediction without adding a training point. The hollow diamond on the graph marks your test.</p>
+<p>The hidden neurons compute h₁ = f(w₁x) and h₂ = f(w₂x). With ReLU on, f(z) = max(0, z). With it off, f(z) = z. The output is v₁h₁ + v₂h₂. Numbers inside the circles are values. Numbers on the arrows are weights.</p>
+<p>Each step predicts all three answers, averages their squared errors, then uses backpropagation and gradient descent to adjust all four weights at once. The learning rate is 0.008. Values on screen are rounded. We start with one positive and one negative input weight so the two neurons can respond to different sides of zero.</p>
+<p>Train runs 100 steps at a time, slowed down for the class. Switching ReLU pauses training and keeps the same weights. Reset restores the starting weights and keeps the selected mode. With zero biases and ReLU off, the best straight line through the origin for these points is y = 0.</p>
+</details>
+<noscript>Enable JavaScript in your browser to train the network.</noscript>
+<div id="board" class="board"><h2>Draw the network by hand</h2><p>Use +1 and −1 for the input weights, then add both outputs. Each circle shows its value after ReLU.</p><div class="viz-row"><button type="button" class="btn" id="neg" aria-pressed="true">x = −3</button><button type="button" class="btn" id="zero" aria-pressed="false">x = 0</button><button type="button" class="btn" id="pos" aria-pressed="false">x = 3</button></div><div style="max-width:550px;margin:0 auto"><svg id="hand" role="img" aria-label="Two hidden neurons have weights plus and minus one. ReLU clips each negative value, then both outputs are added." style="display:block;width:100%"></svg></div>
+<div id="sum" class="tabular-nums" aria-live="polite" style="text-align:center"></div><h2>The two halves of the V</h2><div><svg id="halves" role="img" style="display:block;width:100%" aria-label="ReLU of x rises on the right. ReLU of negative x rises on the left. Their sum is a V with vertex at zero."></svg></div><p>Without ReLU the two branches would give x and −x. Adding them would give zero for every input.</p></div></main>
+<script>
+function VNet(){
+  // Only these examples are visible to the optimizer.
+  var points=[[-3,3],[0,0],[3,3]], weights=[0.25,-0.75,0.25,0.75],active=true,steps=0;
+  function forward(x){
+    var a=weights[0]*x,b=weights[1]*x;
+    var h=active?Math.max(0,a):a,k=active?Math.max(0,b):b;
+    return {a:a,b:b,h:h,k:k,y:weights[2]*h+weights[3]*k};
+  }
+  function loss(){
+    var total=0;
+    points.forEach(function(pair){
+      var diff=forward(pair[0]).y-pair[1];
+      total+=diff*diff;
+    });
+    return total/points.length;
+  }
+  function step(){
+    // Backpropagate the mean squared error through both layers.
+    var gradient=[0,0,0,0];
+    points.forEach(function(pair){
+      var x=pair[0],p=forward(x),d=2*(p.y-pair[1])/points.length;
+      gradient[2]+=d*p.h;
+      gradient[3]+=d*p.k;
+      if(!active||p.a>0)gradient[0]+=d*weights[2]*x;
+      if(!active||p.b>0)gradient[1]+=d*weights[3]*x;
+    });
+    for(var i=0;i<4;i++)weights[i]-=0.008*gradient[i];
+    steps++;
+  }
+  return {step:step,forward:forward,loss:loss,points:points,weights:weights,mode:function(){return active;},count:function(){return steps;},setMode:function(b){active=b;}};
+}
+function Art(colors) {
+ var ink=colors[0],gray=colors[1],grid=colors[2],right=colors[3],left=colors[4],other=colors[5],paper=colors[6];
+ function num(x,n){
+   return (Math.abs(x)<0.5*Math.pow(10,-n)?0:x).toFixed(n).replace('-','−');
+ }
+ function line(x,y,u,v,col,l,extra){
+   return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+col+'" stroke-width="'+l+'" '+(extra||'')+'/>';
+ }
+ function lbl(x,y,s,sz,align,col,bold){
+   return '<text x="'+x+'" y="'+y+'" fill="'+(col||ink)+'" text-anchor="'+(align||'middle')+'" font-size="'+sz+'" font-weight="'+(bold||400)+'">'+s+'</text>';
+ }
+ function dot(x,y,r,c,f,l){
+   return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+f+'" stroke="'+c+'" stroke-width="'+l+'"/>';
+ }
+ function show(el,w,h,svg){
+   el.setAttribute('viewBox','0 0 '+w+' '+h);
+   el.setAttribute('width','100%');
+   el.setAttribute('height',h);
+   el.innerHTML=svg;
+ }
+ function plot(el,net,x,w,h){
+   var pad=w<400?34:48,R=w-pad,L=pad,B=h-36,T=36,size=w<400?12:14;
+   var X=function(z){return w/2+z*(R-L)/6;};
+   var Y=function(z){return B-(z+2)*(B-T)/5;};
+   var s='',i;
+   for(i=-3;i<=3;i++){
+     s+=line(X(i),T-1,X(i),B,i===0?gray:grid,i===0?1.5:1);
+     if(w>=350||i%2!==0||i===0)s+=lbl(X(i),B+18,num(i,0),size);
+   }
+   for(i=-2;i<=3;i++){
+     s+=line(L,Y(i),R,Y(i),i===0?gray:grid,i===0?1.5:1);
+     s+=lbl(L-10,Y(i)+4,num(i,0),size,'end');
+   }
+   s+=lbl(R+18,Y(0)+5,'x',15)+lbl(w/2,18,'y',15);
+   var vals=[net.forward(-3).y,net.forward(0).y,net.forward(3).y];
+   net.points.forEach(function(q,j){
+     if(Math.abs(q[1]-vals[j])>.055)s+=line(X(q[0]),Y(q[1]),X(q[0]),Y(vals[j]),gray,1.65,'stroke-dasharray="4 5"');
+   });
+   for(i=0;i<2;i++){
+     s+=line(X(-3+3*i),Y(vals[i]),X(3*i),Y(vals[i+1]),net.mode()?(i?right:left):other,4.5,'stroke-linecap="round"');
+   }
+   net.points.forEach(function(q){
+     s+=dot(X(q[0]),Y(q[1]),5.7,paper,ink,1.8);
+     if(q[0]!==0)s+=lbl(X(q[0]),Y(q[1])-14,'('+num(q[0],0)+', 3)',size,q[0]<0?'start':'end',ink,500);
+   });
+   var cx=X(x),cy=Y(net.forward(x).y),r=7;
+   s+='<path d="M '+cx+' '+(cy-r)+' l '+r+' '+r+' l -'+r+' '+r+' l -'+r+' -'+r+' Z" fill="'+paper+'" stroke="'+ink+'" stroke-width="2.3"/>';
+   show(el,w,h,s);
+ }
+ function network(el,net,x,w,fixed){
+    var h=222,r=w<350?24:29,a=r+5,b=w/2,d=w-a,mid=111,u=55,v=167;
+    var p=net.forward(x),m=net.weights,fs=w<345?12:14,s='';
+    function arrow(x1,y1,x2,y2,k,c,sgn){
+      var dx=x2-x1,dy=y2-y1,l=Math.sqrt(dx*dx+dy*dy);
+      dx/=l;dy/=l;
+      var ex=x2-(r+4)*dx,ey=y2-(r+4)*dy;
+      s+=line(x1+(r+2)*dx,y1+(r+2)*dy,ex-6*dx,ey-6*dy,c,2.3);
+      s+='<path d="M '+ex+' '+ey+' l '+(-dx*9-dy*4)+' '+(-dy*9+dx*4)+' l '+(dy*8)+' '+(-dx*8)+' Z" fill="'+c+'"/>';
+      s+=lbl((x1+x2)/2,(y1+y2)/2+sgn*23+4,(k>0&&fixed?'+':'')+num(k,fixed?0:2),fs, 'middle',ink,500);
+    }
+    function node(x1,y1,s1,c){
+      s+=dot(x1,y1,r,c,paper,2.1)+lbl(x1,y1+5,s1,fs+(fixed?2:0),'middle',ink,500);
+    }
+    arrow(a,mid,b,u,m[0],right,-1);arrow(a,mid,b,v,m[1],left,1);
+    arrow(b,u,d,mid,m[2],right,-1);arrow(b,v,d,mid,m[3],left,1);
+    var n=fixed?0:2;
+    node(a,mid,String(x).replace('-','−'),ink);
+    node(b,u,num(p.h,n),right);node(b,v,num(p.k,n),left);node(d,mid,num(p.y,n),ink);
+    s+=lbl(a,mid-r-11,'Input',fs)+lbl(d,mid-r-11,'Output',fs);
+    s+=lbl(b,15,net.mode()?'ReLU':'Pass through',fs);
+    s+=lbl(b,216,net.mode()?'ReLU':'Pass through',fs);
+    show(el,w,h,s);
+ }
+ function halves(el,w){
+    var inline=w>=540,unit=inline?(w-54)/3:Math.min(265,w-10),ht=166,ymax=92;
+    var s='',height=inline?ht:3*ht+50;
+    for(var j=0;j<3;j++){
+      var cx=inline?(unit/2+(unit+27)*j):w/2,t=inline?0:j*(ht+25);
+      var dx=unit/2-20,base=t+113;
+      s+=line(cx-dx-9,base,cx+dx+9,base,gray,1)+line(cx,t+10,cx,base+5,gray,1);
+      s+=lbl(cx+dx+14,base+4,'x',12)+lbl(cx+9,t+13,'y',12);
+      s+=lbl(cx-dx,base+18,'−3',12)+lbl(cx,base+18,'0',12)+lbl(cx+dx,base+18,'3',12);
+      s+=lbl(cx-8,base-ymax+4,'3',12,'end');
+      s+=line(cx-dx,base-(j===0?0:ymax),cx,base,j===0?right:left,3.5);
+      s+=line(cx,base,cx+dx,base-(j===1?0:ymax),j===1?left:right,3.5);
+      s+=lbl(cx,t+157,['ReLU(x)','ReLU(−x)','|x|'][j],16,'middle',ink,500);
+      if(j<2)s+=lbl(inline?cx+(unit+27)/2:cx,inline?base-30:t+186,j===0?'+':'=',22);
+    }
+    show(el,w,height,s);
+ }
+ return {plot:plot,network:network,halves:halves,num:num};
+}
+function demo(root,standalone){
+ var $=function(id){return root.querySelector('#'+id);};
+ var colors=standalone?['#163449','#526c7d','#dbe4e5','#007a71','#b1471e','#5553a8','#ffffff']:['var(--foreground)','var(--muted-foreground)','var(--border)','var(--viz-series-1)','var(--viz-series-2)','var(--viz-series-3)','var(--background)'];
+ var art=Art(colors),net=VNet(),timer=null,remaining=0,slow=false;
+ var probe=$('probe');
+ if(window.matchMedia)slow=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function set(id,s){$(id).textContent=s;}
+ function render(){
+   var x=Number(probe.value),p=net.forward(x),loss=net.loss(),w=Math.floor($('plot').parentNode.clientWidth),n=Math.floor($('net').parentNode.clientWidth);
+   if(standalone){
+     w=Math.max(260,Math.floor($('plot').getBoundingClientRect().width));
+     n=Math.max(260,Math.floor($('net').getBoundingClientRect().width));
+   }
+   if(!w||!n)return;
+   art.plot($('plot'),net,x,w,standalone?Math.min(335,Math.max(205,Math.round(w*.57))):Math.min(305,Math.max(215,Math.round(w*.67))));
+   art.network($('net'),net,x,n,false);
+   set('steps',net.count());
+   set('loss',loss<0.0001?' < 0.0001':loss.toFixed(4));
+   set('xval',String(x).replace('-','−'));
+   set('pred','y ≈ '+art.num(p.y,2));
+   set('explain',art.num(p.h,2)+' × '+art.num(net.weights[2],2)+' + '+art.num(p.k,2)+' × '+art.num(net.weights[3],2)+' ≈ '+art.num(p.y,2));
+   $('on').setAttribute('aria-pressed',String(net.mode()));
+   $('off').setAttribute('aria-pressed',String(!net.mode()));
+   if(net.mode())root.classList.remove('noRelu');else root.classList.add('noRelu');
+   $('plot').setAttribute('aria-label','Targets at minus three, zero and three have heights three, zero and three. Predictions are '+[net.forward(-3).y,0,net.forward(3).y].map(function(y){return y.toFixed(3);}).join(', '));
+   $('net').setAttribute('aria-label','Input '+x+'. Hidden values '+p.h.toFixed(2)+' and '+p.k.toFixed(2)+'. Output '+p.y.toFixed(3));
+ }
+ function status(s){
+   set('train',timer?'Pause':remaining?'Resume':'Train');
+   $('train').classList.toggle('busy',!!timer);
+   $('step').disabled=!!timer;
+   set('note',s);
+ }
+ function stop(){if(timer!==null)window.clearInterval(timer);timer=null;}
+ function message(){
+   if(net.mode())return net.loss()<0.0001?'The V fits all three points. Try another x or turn ReLU off.':'ReLU keeps positive values and sets negative values to zero.';
+   return 'Without ReLU, the network can only draw a straight line through zero.';
+ }
+ function tick(){
+   net.step();remaining--;
+   if(!remaining){stop();render();status(message());}
+   else if(!slow||remaining%10===0)render();
+ }
+ $('train').onclick=function(){
+    if(timer!==null){stop();render();status('Paused. Inspect the weights or take one more step.');return;}
+    if(!remaining)remaining=100;
+    timer=window.setInterval(tick,100);
+    status('Training on the same three examples every step.');
+ };
+ $('step').onclick=function(){
+   if(timer!==null)return;
+   if(remaining>0)remaining--;
+   net.step();render();status(message());
+ };
+ $('reset').onclick=function(){
+   stop();remaining=0;var mode=net.mode();net=VNet();net.setMode(mode);
+   probe.value='1.5';render();status('Starting weights restored. '+message());
+ };
+ function mode(active){
+   if(active===net.mode())return;
+   stop();remaining=0;net.setMode(active);render();
+   status('Same weights. '+message());
+ }
+ $('on').onclick=function(){mode(true);};
+ $('off').onclick=function(){mode(false);};
+ probe.oninput=render;probe.onchange=render;
+ render();status('The dots are training examples. The diamond marks your test input.');
+ if(typeof ResizeObserver!=='undefined'){
+   var ob=new ResizeObserver(function(){render();});ob.observe(root);
+ }
+ window.addEventListener('resize',render);
+}
+function board(root,standalone){
+ var $=function(id){return root.querySelector('#'+id);};
+ var art=Art(standalone?['#163449','#526c7d','#dbe4e5','#007a71','#b1471e','#5553a8','#ffffff']:['var(--foreground)','var(--muted-foreground)','var(--border)','var(--viz-series-1)','var(--viz-series-2)','var(--viz-series-3)','var(--background)']);
+ var net=VNet();net.weights[0]=1;net.weights[1]=-1;net.weights[2]=1;net.weights[3]=1;
+ var x=-3;
+ function render(){
+   if($('hand')){
+     var pw=$('hand').parentNode.clientWidth;
+     if(pw)art.network($('hand'),net,x,pw,true);
+     var p=net.forward(x);
+     $('sum').textContent='x = '+art.num(x,0)+'     →     '+p.h+' + '+p.k+' = '+p.y;
+     ['neg','zero','pos'].forEach(function(id,j){$(id).setAttribute('aria-pressed',String(x===3*(j-1)));});
+   }
+   if($('halves')){
+     var hw=$('halves').parentNode.clientWidth;
+     if(hw)art.halves($('halves'),hw);
+   }
+ }
+ if($('hand'))['neg','zero','pos'].forEach(function(id,j){$(id).onclick=function(){x=(j-1)*3;render();};});
+ render();window.addEventListener('resize',render);
+ if(typeof ResizeObserver!=='undefined'){var ob=new ResizeObserver(function(){render();});ob.observe(root);}
+}
+demo(document.querySelector('main'),true);
+board(document.getElementById('board'),true);
+</script></body></html>
